@@ -1,0 +1,386 @@
+---
+title: "2026 PROVISIONAL WATER QUALITY REPORT CARD"
+author: 
+   - name: Dr. Marcus Beck, <mbeck@tbep.org>
+institute: "Tampa Bay Estuary Program"
+date: "2026-12-01"
+date-format: medium
+format:
+  revealjs:
+    logo: figure/TBEP_logo.png
+    footer: "Tampa Bay Nitrogen Management Consortium"
+    theme: styles.scss
+    link-external-icon: true
+    linkcolor: "#00806E"
+    link-external-newwindow: true
+    transition: fade
+    background-transition: fade
+lightbox: true
+
+execute:
+  echo: false
+  ft.keepnext: false
+---
+
+```{r}
+#| include: false
+library(knitr)
+library(tbeptools)
+# devtools::load_all('T:/04_STAFF/MARCUS/03_git/tbeptools', helpers = F)
+library(patchwork)
+library(flextable)
+library(tidyverse)
+library(plotly)
+library(sf)
+library(leaflet)
+library(here)
+library(readxl)
+
+source('R/funcs.R')
+
+maxyr <- 2026
+partialyr <- T
+
+# change to T once if doing annual update
+epcdata <- read_importwq('data/currentdata.xlsx', download_latest = F)
+```
+
+------------------------------------------------------------------------
+
+## RA FRAMEWORK
+
+::: columns
+::: {.column width="50%"}
+-   Each year, assess attainment of water quality thresholds
+-   Annual reporting to FDEP, final year of [2022-2026 RA period](https://drive.google.com/file/d/18HHMx4U6vHNrFyepEFuoTJ_sEKyTA_gu/view)
+-   Today's results include data __through September__
+:::
+
+::: {.column width="50%"}
+![](figure/decisionframework.png){width="450" fig-align="center"}
+:::
+:::
+
+------------------------------------------------------------------------
+
+## CHLOROPHYLL TRENDS
+
+```{r}
+#| fig-height: 6
+yrrng <- c(1975, maxyr)
+txtcol <- 'black'
+thrthm <- theme(
+    plot.background = element_rect(fill = NA, color = NA),
+    axis.text.y = element_text(colour = txtcol, size = 12),
+    axis.title.x = element_blank(),
+    plot.title = element_text(size = 15, colour = txtcol),
+    legend.text = element_text(size = 12, colour = txtcol),
+    axis.text.x = element_text(colour = txtcol, angle = 0, size = 12, hjust = 0.5),
+    legend.position = 'bottom'
+  )
+sclx <- scale_x_continuous(breaks = seq(1975, maxyr, by = 5))
+
+p1 <- show_thrplot(epcdata, bay_segment = "OTB", thr = "chla", yrrng = yrrng, partialyr = partialyr) + sclx + labs(caption = NULL)
+p2 <- show_thrplot(epcdata, bay_segment = "HB", thr = "chla", yrrng = yrrng, partialyr = partialyr) + sclx + labs(caption = NULL)
+p3 <- show_thrplot(epcdata, bay_segment = "MTB", thr = "chla", yrrng = yrrng, partialyr = partialyr) + sclx + labs(caption = NULL)
+p4 <- show_thrplot(epcdata, bay_segment = "LTB", thr = "chla", yrrng = yrrng, partialyr = partialyr) + sclx
+
+p1 + p2 + p3 + p4 + plot_layout(guides = 'collect', axis_titles = 'collect_y') & thrthm
+```
+
+------------------------------------------------------------------------
+
+## SEASONAL CHLOROPHYLL
+
+```{r}
+#| fig-height: 6
+yrrng <- c(1975, maxyr)
+txtcol <- 'black'
+thrthm <- theme(
+    plot.background = element_rect(fill = NA, color = NA),
+    axis.text.y = element_text(colour = txtcol, size = 12),
+    axis.title.x = element_blank(),
+    plot.title = element_text(size = 15, colour = txtcol),
+    legend.text = element_text(size = 12, colour = txtcol),
+    axis.text.x = element_text(size = 10, colour = txtcol, angle = 0, hjust = 0.5),
+    legend.position = 'bottom'
+  )
+
+outliers <- F
+
+p1 <- show_boxplot(epcdata, bay_segment = "OTB", yrrng = yrrng, yrsel = maxyr, partialyr = partialyr, points = outliers) + labs(caption = NULL)
+p2 <- show_boxplot(epcdata, bay_segment = "HB", yrrng = yrrng, yrsel = maxyr, partialyr = partialyr, points = outliers) + labs(caption = NULL)
+p3 <- show_boxplot(epcdata, bay_segment = "MTB", yrrng = yrrng, yrsel = maxyr, partialyr = partialyr, points = outliers) + labs(caption = NULL)
+p4 <- show_boxplot(epcdata, bay_segment = "LTB",  yrrng = yrrng, yrsel = maxyr, partialyr = partialyr, points = outliers)
+
+p1 + p2 + p3 + p4 + plot_layout(guides = 'collect', axis_titles = 'collect_y') & thrthm
+```
+
+------------------------------------------------------------------------
+
+## CHLOROPHYLL BY SITE
+
+```{r}
+show_sitesegmap(epcdata, yrsel = maxyr, param = "chla", partialyr = T, thrs = T)
+```
+
+------------------------------------------------------------------------
+
+## LIGHT ATTENUATION TRENDS
+
+```{r}
+#| fig-height: 6
+yrrng <- c(1975, maxyr)
+txtcol <- 'black'
+thrthm <- theme(
+    plot.background = element_rect(fill = NA, color = NA),
+    axis.text.y = element_text(colour = txtcol, size = 12),
+    axis.title.x = element_blank(),
+    plot.title = element_text(size = 15, colour = txtcol),
+    legend.text = element_text(size = 12, colour = txtcol),
+    axis.text.x = element_text(colour = txtcol, angle = 0, size = 12, hjust = 0.5),
+    legend.position = 'bottom'
+  )
+sclx <- scale_x_continuous(breaks = seq(1975, maxyr, by = 5))
+
+p1 <- show_thrplot(epcdata, bay_segment = "OTB", thr = "la", yrrng = yrrng, partialyr = partialyr) + sclx + labs(caption = NULL)
+p2 <- show_thrplot(epcdata, bay_segment = "HB", thr = "la", yrrng = yrrng, partialyr = partialyr) + sclx + labs(caption = NULL)
+p3 <- show_thrplot(epcdata, bay_segment = "MTB", thr = "la", yrrng = yrrng, partialyr = partialyr) + sclx + labs(caption = NULL)
+p4 <- show_thrplot(epcdata, bay_segment = "LTB", thr = "la", yrrng = yrrng, partialyr = partialyr) + sclx
+
+p1 + p2 + p3 + p4 + plot_layout(guides = 'collect', axis_titles = 'collect_y') & thrthm
+```
+
+------------------------------------------------------------------------
+
+## SEASONAL LIGHT ATTENUATION
+
+```{r}
+#| fig-height: 6
+yrrng <- c(1975, maxyr)
+txtcol <- 'black'
+thrthm <- theme(
+    plot.background = element_rect(fill = NA, color = NA),
+    axis.text.y = element_text(colour = txtcol, size = 12),
+    axis.title.x = element_blank(),
+    plot.title = element_text(size = 15, colour = txtcol),
+    legend.text = element_text(size = 12, colour = txtcol),
+    axis.text.x = element_text(size = 10, colour = txtcol, angle = 0, hjust = 0.5),
+    legend.position = 'bottom'
+  )
+
+outliers <- F
+
+p1 <- show_boxplot(epcdata, bay_segment = "OTB", param = "la", yrrng = yrrng, yrsel = maxyr, partialyr = partialyr, points = outliers) + labs(caption = NULL)
+p2 <- show_boxplot(epcdata, bay_segment = "HB", param = "la", yrrng = yrrng, yrsel = maxyr, partialyr = partialyr, points = outliers) + labs(caption = NULL)
+p3 <- show_boxplot(epcdata, bay_segment = "MTB", param = "la", yrrng = yrrng, yrsel = maxyr, partialyr = partialyr, points = outliers) + labs(caption = NULL)
+p4 <- show_boxplot(epcdata, bay_segment = "LTB",  param = "la", yrrng = yrrng, yrsel = maxyr, partialyr = partialyr, points = outliers)
+
+p1 + p2 + p3 + p4 + plot_layout(guides = 'collect', axis_titles = 'collect_y') & thrthm
+```
+
+------------------------------------------------------------------------
+
+## LIGHT ATTENUATION BY SITE
+
+```{r}
+show_sitesegmap(epcdata, yrsel = maxyr, param = "la", partialyr = T, thrs = T)
+```
+
+------------------------------------------------------------------------
+
+## WATER QUALITY REPORT CARD
+
+<https://tbep-tech.github.io/wq-static/wq.pdf>
+
+::::: {.columns style='display: flex !important; height: 80%;'}
+
+::: {.column width="50%" style="display: flex; justify-content: center; align-items: center;"}
+![Management](figure/wq2026prov1.png){width="360"}
+:::
+
+::: {.column width="50%" style="display: flex; justify-content: center; align-items: center;"}
+![Regulatory](figure/wq2026prov2.png){width="360"}
+:::
+
+:::::
+
+------------------------------------------------------------------------
+
+## REGULATORY THRESHOLDS
+
+* Each bay segment evaluated by chlorophyll-a threshold
+
+![](figure/regthresh.png)
+
+------------------------------------------------------------------------
+
+## REGULATORY OUTCOMES
+
+```{r}
+#| layout-ncol: 2
+#| fig-height: 5
+#| out-height: 100%
+show_wqmatrix(epcdata, txtsz = NULL, yrrng = c(1975, 1998), partialyr = T, plotly = T, height = 450, width = 450)
+show_wqmatrix(epcdata, txtsz = NULL, yrrng = c(1999, maxyr), partialyr = T, plotly = T, height = 450, width = 450)
+```
+
+\* `r maxyr` Oct - Dec based on average from five years prior
+
+------------------------------------------------------------------------
+
+## TAMPA BAY ANNUAL RAINFALL
+
+```{r}
+# monthly rainfall data from swfwmd 
+# https://www.swfwmd.state.fl.us/resources/data-maps/rainfall-summary-data-region
+# file is from the link "USGS watershed"
+
+# download.file(
+#   'https://www4.swfwmd.state.fl.us/RDDataImages/surf.xlsx',
+#   here('data/swfwmdrainfallto2027.xlsx'), 
+#   mode = 'wb'
+# )
+
+# rain data for relevant TB areas
+raindat <- readxl::excel_sheets(here('data/swfwmdrainfallto2027.xlsx')) %>% 
+  grep('Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec', ., value = TRUE) %>% 
+  tibble(
+    mo = .
+  ) %>% 
+  nest(.by = mo) %>% 
+  mutate(
+    data = purrr::map(mo, function(mo){
+
+      read_excel(here('data/swfwmdrainfallto2027.xlsx'), sheet = mo, skip = 0) %>% 
+        filter(Year %in% 1975:maxyr) %>% 
+        select(
+          yr = Year, 
+          tampacoastal_in = `Tampa Bay Coastal Areas`, # this just a fringe area around the bay, not the watershed
+          hillsborough_in = `Hillsborough River`,
+          alafia_in = `Alafia River`,
+          littlemanatee_in = `Little Manatee River`,
+          manatee_in = `Manatee River`
+        ) %>% 
+        mutate_all(as.numeric)
+      
+    })
+  ) %>% 
+  unnest('data') %>% 
+  # mutate(
+  #   precip_in = rowSums(select(., -mo, -yr), na.rm = TRUE)
+  # ) %>%
+  select(mo, yr, precip_in = tampacoastal_in) %>% 
+  mutate(
+    mo = gsub('\\-usgsbsn$', '', mo),
+    mo = as.numeric(factor(mo,
+                           levels = c('January', 'February', 'March', 'April', 'May', 'June',
+                                      'July', 'August', 'Septempber', 'October', 'November', 'December'),
+                           labels = 1:12)
+    ),
+    date = as.Date(paste0(yr, '-', mo, '-01')), 
+    precip_mm = precip_in * 25.4
+  )
+
+toplo <- raindat %>% 
+  filter(yr > 2009) %>%
+  summarise(
+    precip_in = sum(precip_in, na.rm = TRUE), 
+    .by = yr
+  ) |> 
+  mutate(
+    ave = mean(precip_in), 
+    avediff = precip_in - ave
+  )
+
+
+ave <- mean(toplo$precip_in)
+
+p1 <- ggplot(toplo, aes(x = yr, y = precip_in)) + 
+  geom_col(fill = '#004F7E', color = 'black', alpha = 0.8) +
+  geom_hline(yintercept = ave, color = '#5C4A42', linewidth = 1) +
+  theme_minimal(base_size = 14) + 
+  scale_x_continuous(breaks = unique(toplo$yr)) +
+  scale_y_continuous(expand= c(0, 0)) +
+  theme(
+    axis.text.x =  element_blank(),
+    panel.grid.minor.x = element_blank(),
+    panel.grid.major.x = element_blank(), 
+  ) +
+  labs(
+    x = NULL,
+    y = 'Annual rainfall (inches)',
+    # caption = 'Data source: SWFWMD'
+  )
+
+mxdiff <- max(toplo$avediff)
+p2 <- ggplot(toplo, aes(x = yr, y = avediff, fill = avediff)) + 
+  geom_col(color = 'black', alpha = 0.8) +
+  geom_hline(yintercept = 0, color = '#5C4A42', linewidth = 1) +
+  scale_fill_gradient2(midpoint = 0, low = 'tomato1', mid = 'white', high = 'dodgerblue2') +
+  theme_minimal(base_size = 14) + 
+  scale_x_continuous(breaks = unique(toplo$yr)) +
+  scale_y_continuous(expand= c(0, 0)) +
+  theme(
+    axis.text.x = element_text(angle = 45, size = 10, hjust = 1),
+    panel.grid.minor.x = element_blank(),
+    panel.grid.major.x = element_blank(), 
+    panel.grid.minor.y = element_blank(),
+    legend.position = 'none'
+  ) +
+  labs(
+    x = NULL,
+    y = 'Deviation (inches)',
+    caption = 'Data source: SWFWMD; 2026 data through October'
+  )
+
+p1 + p2 + plot_layout(ncol = 1, heights = c(1, 0.5))
+```
+
+------------------------------------------------------------------------
+
+## 2026 SEAGRASS TRANSECTS
+
+```{r}
+transectocc <- anlz_transectocc(transect)
+toplo <- anlz_transectavespp(transectocc, total = T, bay_segment = c('OTB', 'HB', 'MTB', 'LTB'), yrrng = c(1998, maxyr), species = c('Halodule', 'Syringodium', 'Thalassia'), by_seg = T) %>%
+  filter(Savspecies == 'total') |>
+  arrange(bay_segment, yr) |>
+  mutate(
+    fochg = foest - lag(foest),
+    chgsgn = ifelse(fochg > 0, 'increase', 'decrease')
+  ) |>
+  na.omit()
+ggplot(toplo, aes(x = yr, y = foest)) +
+  geom_line() + 
+  geom_point(aes(fill = chgsgn), color = 'black', pch = 21, size = 2) +
+  geom_point(data = toplo[toplo$yr == maxyr, ], aes(fill = chgsgn), color = 'black', size = 4, pch = 21, stroke = 2) +
+  facet_wrap(~bay_segment, ncol = 2) +
+  geom_hline(yintercept = 0) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    x = NULL,
+    y = 'Frequency of Occurrence'
+  ) +
+  scale_fill_manual(values = c('increase' = '#2DC938', 'decrease' = '#CC3231')) +
+  theme_minimal() +
+  theme(
+    legend.position = 'none',
+    strip.text = element_text(size = 12),
+    strip.background = element_blank(),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank()
+  )
+```
+
+------------------------------------------------------------------------
+
+## CONCLUSIONS
+
+::: {.incremental}
+* All segments provisionally (through September) meet regulatory thresholds in 2026, all segments provisionally green for management targets
+* Final year of 2022 - 2026 RA period, no regulatory exceedences, formal 2027 RA update forthcoming
+* One of the driest RA periods on record, next period should be wetter
+* OTB still a marginal bay segment, continued seagrass coverage loss, preliminary numbers early 2027
+* Slight upticks in OTB seagrass frequency occurrence since 2021
+:::
