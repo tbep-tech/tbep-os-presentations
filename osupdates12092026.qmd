@@ -1,0 +1,160 @@
+---
+title: "OPEN SCIENCE UPDATES"
+author: 
+   - name: Dr. Marcus Beck, <mbeck@tbep.org>
+institute: "Tampa Bay Estuary Program"
+date: "12/9/2026"
+format:
+  revealjs:
+    logo: figure/TBEP_logo.png
+    transition: fade
+    footer: "Tampa Bay Estuary Program, Open Science Subcommittee"
+    theme: styles.scss
+    link-external-icon: true
+    linkcolor: "#00806E"
+    link-external-newwindow: true
+lightbox: true   
+execute:
+  echo: false
+  message: false
+  warning: false
+---
+
+```{r}
+#| include: false
+library(knitr)
+library(tbeptools)
+library(ggplot2)
+library(here)
+library(patchwork)
+library(dplyr)
+```
+
+------------------------------------------------------------------------
+
+## ROLES AND RESPONSIBILITIES
+
+1.  Support development of open science products at TBEP
+
+2.  Rank priority research areas for developing open science products
+
+3.  Facilitate training activities
+
+[Guiding Document](https://docs.google.com/document/d/1w6dVTwfYYDRVzGPXy0jyHxV4mwOutEY_ISMP1oAdZ_c/edit)
+
+------------------------------------------------------------------------
+
+## 2025 NEKTON INDEX RESULTS
+
+<https://shiny.tbep.org/nekton-dash/>
+
+```{r}
+tbniscr <- anlz_tbniscr(fimdata)
+p1 <- show_tbnimatrix(tbniscr, txtsz = NULL, rev = TRUE, position = 'bottom') +
+  scale_y_continuous(expand = c(0,0), breaks = unique(tbniscr$Year)) +
+  coord_flip() +
+  theme(axis.text.x = element_blank())
+
+p2 <- show_tbniscr(tbniscr)
+
+p1 + p2 + plot_layout(ncol = 1, heights = c(0.3, 1))
+```
+
+-----------------------------------------------------------------------
+
+## 2025 NEKTON INDEX RESULTS
+
+<https://shiny.tbep.org/nekton-dash/>
+
+```{r}
+show_tbniscrseas(tbniscr, bay_segment = 'OTB', yr = 2025)
+```
+
+------------------------------------------------------------------------
+
+## 2026 SCALLOP SEARCH RESULTS
+
+<https://tbep-tech.github.io/scallop-search/>
+
+![](figure/scallopdash2026.png)
+
+------------------------------------------------------------------------
+
+## 2026 SEAGRASS TRANSECT RESULTS
+
+<https://shiny.tbep.org/seagrasstransect-dash/>
+
+```{r}
+maxyr <- 2026
+transectocc <- anlz_transectocc(transect)
+toplo <- anlz_transectavespp(transectocc, total = T, bay_segment = c('OTB', 'HB', 'MTB', 'LTB'), yrrng = c(1998, maxyr), species = c('Halodule', 'Syringodium', 'Thalassia'), by_seg = T) %>%
+  filter(Savspecies == 'total') |>
+  arrange(bay_segment, yr) |>
+  mutate(
+    fochg = foest - lag(foest),
+    chgsgn = ifelse(fochg > 0, 'increase', 'decrease')
+  ) |>
+  na.omit()
+ggplot(toplo, aes(x = yr, y = foest)) +
+  geom_line() + 
+  geom_point(aes(fill = chgsgn), color = 'black', pch = 21, size = 2) +
+  geom_point(data = toplo[toplo$yr == maxyr, ], aes(fill = chgsgn), color = 'black', size = 4, pch = 21, stroke = 2) +
+  facet_wrap(~bay_segment, ncol = 2) +
+  geom_hline(yintercept = 0) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    x = NULL,
+    y = 'Frequency of Occurrence'
+  ) +
+  scale_fill_manual(values = c('increase' = '#2DC938', 'decrease' = '#CC3231')) +
+  theme_minimal() +
+  theme(
+    legend.position = 'none',
+    strip.text = element_text(size = 12),
+    strip.background = element_blank(),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank()
+  )
+```
+
+------------------------------------------------------------------------
+
+## BAYWIDE SATISFACTION SURVEY
+
+<https://drive.google.com/file/d/1vqrjcdv1glUXSr4s0E6cMy5is4Ghmy0E/view>
+
+::::: {.columns style='display: flex !important; height: 80%;'}
+
+::: {.column width="50%" style="display: flex; justify-content: center; align-items: center;"}
+![](figure/bssreport1.png){width="360" style="box-shadow: 0 4px 12px rgba(0,0,0,0.35);"}
+:::
+
+::: {.column width="50%" style="display: flex; justify-content: center; align-items: center;"}
+![](figure/bssreport2.png){width="360" style="box-shadow: 0 4px 12px rgba(0,0,0,0.35);"}
+:::
+
+:::::
+
+------------------------------------------------------------------------
+
+## TOOLS, TRAININGS, AND GOOD READS
+
+-  [Open Communities in the age of AI](https://openscapes.org/blog/2026-11-19_communities_age_ai/){target='_blank'}
+-  [AI and open source](https://blog.stdlib.io/ai-and-the-invisible-newcomer-in-open-source/){target="_blank"}
+-  [Purposeful Joy](https://mpadge.eu/blog/purposeful-joy.html){target='_blank'}
+-  [How I use AI](https://www.nceas.ucsb.edu/news/how-i-use-ai-carlo-broderick){target='_blank'}
+
+
+------------------------------------------------------------------------
+
+## FOOD FOR THOUGHT
+
+![](figure/soloauthors.png){width="800"}
+
+------------------------------------------------------------------------
+
+## FOOD FOR THOUGHT
+
+> AI gives you answers. Communities give you people. AI answers can be wrong. Connecting with people never is.
+
+Yani Ballini Saibene, Openscapes Community Call, Oct. 1, 2026
